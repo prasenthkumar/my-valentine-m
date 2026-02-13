@@ -1,0 +1,676 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Valentine Login 💖</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@400;700&family=Great+Vibes&family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #ff5f6d;
+            --secondary: #ffc371;
+            --accent: #ff416c;
+        }
+
+        body {
+            margin: 0;
+            font-family: 'Poppins', sans-serif;
+            overflow: hidden;
+            background-color: #1a1a1a;
+            color: white;
+        }
+
+        /* --- Animations --- */
+        @keyframes floatUp {
+            0% { transform: translateY(0) scale(0.5) rotate(0deg); opacity: 0; }
+            10% { opacity: 0.8; }
+            100% { transform: translateY(-120vh) scale(1.2) rotate(20deg); opacity: 0; }
+        }
+
+        @keyframes floatDown {
+            0% { transform: translateY(-10vh) scale(1); opacity: 0; }
+            20% { opacity: 0.6; }
+            100% { transform: translateY(110vh) scale(1.5) rotate(-15deg); opacity: 0; }
+        }
+
+        @keyframes pulse-glow {
+            0%, 100% { box-shadow: 0 0 20px rgba(255, 95, 109, 0.4); }
+            50% { box-shadow: 0 0 40px rgba(255, 195, 113, 0.8); }
+        }
+
+        @keyframes gradientMove {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            10%, 30%, 50%, 70%, 90% { transform: translateX(-5px); }
+            20%, 40%, 60%, 80% { transform: translateX(5px); }
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes heartbeat {
+            0% { transform: scale(1); }
+            14% { transform: scale(1.1); }
+            28% { transform: scale(1); }
+            42% { transform: scale(1.1); }
+            70% { transform: scale(1); }
+        }
+
+        /* --- Backgrounds & Overlays --- */
+        #bg-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            pointer-events: none;
+        }
+
+        .gradient-bg {
+            background: linear-gradient(-45deg, #ff9a9e, #fad0c4, #fad0c4, #a18cd1);
+            background-size: 400% 400%;
+            animation: gradientMove 15s ease infinite;
+        }
+
+        .glass-panel {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.37);
+        }
+
+        /* --- Components --- */
+        .heart-particle {
+            position: absolute;
+            pointer-events: none;
+            z-index: 0;
+            filter: drop-shadow(0 0 5px rgba(255, 0, 0, 0.5));
+        }
+
+        .login-box {
+            animation: fadeIn 1s ease-out;
+            z-index: 10;
+        }
+
+        .input-field {
+            background: rgba(255, 255, 255, 0.2);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            transition: all 0.3s ease;
+        }
+        .input-field:focus {
+            background: rgba(255, 255, 255, 0.3);
+            outline: none;
+            box-shadow: 0 0 15px rgba(255, 255, 255, 0.5);
+            transform: scale(1.02);
+        }
+
+        .btn-primary {
+            background: linear-gradient(45deg, #ff416c, #ff4b2b);
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(255, 75, 43, 0.4);
+        }
+        .btn-primary::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.4), transparent);
+            transition: 0.5s;
+        }
+        .btn-primary:hover::after {
+            left: 100%;
+        }
+
+        .box-card {
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            cursor: pointer;
+        }
+        .box-card:hover {
+            transform: translateY(-10px) scale(1.05);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.4);
+            border-color: rgba(255, 255, 255, 0.8);
+        }
+        .box-card:hover .box-icon {
+            animation: heartbeat 1.5s infinite;
+        }
+
+        /* Gallery Styles */
+        .gallery-img {
+            transition: all 0.5s ease;
+            border: 3px solid transparent;
+        }
+        .gallery-img.active {
+            border-color: #ff416c;
+            transform: scale(1.1);
+            box-shadow: 0 0 15px rgba(255, 65, 108, 0.6);
+        }
+
+        /* Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: rgba(0,0,0,0.1);
+        }
+        ::-webkit-scrollbar-thumb {
+            background: rgba(255, 65, 108, 0.5);
+            border-radius: 4px;
+        }
+
+        .hidden-page {
+            display: none;
+            opacity: 0;
+            transition: opacity 0.5s ease;
+        }
+        .visible-page {
+            display: flex;
+            opacity: 1;
+        }
+    </style>
+</head>
+<body class="h-screen w-screen overflow-hidden">
+
+    <!-- Background Animation Canvas -->
+    <canvas id="bg-canvas"></canvas>
+
+    <!-- LOGIN PAGE -->
+    <div id="loginPage" class="absolute inset-0 flex flex-col items-center justify-center z-50 bg-gradient-to-br from-pink-900/90 via-red-900/80 to-purple-900/90">
+        
+        <!-- Floating Hearts Container (DOM based for Login) -->
+        <div id="login-hearts-container" class="absolute inset-0 overflow-hidden pointer-events-none"></div>
+
+        <div class="login-box glass-panel p-8 rounded-3xl w-full max-w-md mx-4 text-center relative">
+            <div class="mb-6">
+                <div class="text-6xl mb-2 animate-bounce">🔐</div>
+                <h1 class="text-4xl font-bold text-white mb-1" style="font-family: 'Great Vibes', cursive; text-shadow: 0 2px 10px rgba(0,0,0,0.3);">My Special One</h1>
+                <p class="text-pink-200 text-sm tracking-widest uppercase">Private Access Only</p>
+            </div>
+
+            <div class="space-y-4">
+                <div class="text-left">
+                    <label class="text-xs text-pink-200 ml-1">User ID</label>
+                    <input type="text" id="userid" class="input-field w-full px-4 py-3 rounded-xl text-white placeholder-pink-300/50" placeholder="e.g. 20012005">
+                    <p class="text-[10px] text-pink-300/60 mt-1 ml-1">Hint: Both birth years combined</p>
+                </div>
+
+                <div class="text-left">
+                    <label class="text-xs text-pink-200 ml-1">Password</label>
+                    <input type="password" id="password" class="input-field w-full px-4 py-3 rounded-xl text-white placeholder-pink-300/50" placeholder="••••">
+                    <p class="text-[10px] text-pink-300/60 mt-1 ml-1">Hint: The year we committed</p>
+                </div>
+
+                <button onclick="checkLogin()" class="btn-primary w-full py-3 rounded-xl text-white font-bold text-lg shadow-lg mt-4 flex items-center justify-center gap-2 group">
+                    <span>Unlock My Heart</span>
+                    <span class="group-hover:rotate-12 transition-transform">🔑</span>
+                </button>
+                
+                <p id="error-msg" class="text-red-300 text-sm h-6 font-medium transition-all duration-300 opacity-0"></p>
+            </div>
+        </div>
+        
+        <div class="absolute bottom-4 text-white/30 text-xs">
+            Made with ❤️ for You
+        </div>
+    </div>
+
+    <!-- MAIN APP PAGE -->
+    <div id="mainPage" class="hidden-page absolute inset-0 flex-col gradient-bg overflow-y-auto overflow-x-hidden">
+        
+        <!-- Header -->
+        <header class="w-full p-6 flex justify-between items-center z-20 relative">
+            <div class="flex items-center gap-2">
+                <span class="text-3xl animate-pulse">💖</span>
+                <h1 class="text-3xl md:text-5xl font-bold text-white drop-shadow-lg" style="font-family: 'Great Vibes', cursive;">Our Love Story</h1>
+            </div>
+            <button onclick="logout()" class="glass-panel px-4 py-2 rounded-full text-sm hover:bg-white/20 transition-colors">
+                Logout
+            </button>
+        </header>
+
+        <!-- Content Area -->
+        <main class="flex-grow flex flex-col items-center justify-center p-4 relative z-10 w-full max-w-6xl mx-auto">
+            
+            <!-- Grid View (Default) -->
+            <div id="gridView" class="grid grid-cols-1 md:grid-cols-3 gap-8 w-full max-w-5xl transition-all duration-500">
+                
+                <!-- Box 1 -->
+                <div class="box-card glass-panel rounded-3xl p-8 flex flex-col items-center justify-center text-center h-80 group" onclick="openBox('p1')">
+                    <div class="box-icon text-6xl mb-4 transition-transform duration-300">📸</div>
+                    <h3 class="text-2xl font-bold mb-2">Our Memories</h3>
+                    <p class="text-white/70 text-sm">A gallery of moments frozen in time.</p>
+                    <div class="mt-6 w-12 h-12 rounded-full bg-white/10 flex items-center justify-center group-hover:bg-pink-500 transition-colors">
+                        <span class="text-xl">🔒</span>
+                    </div>
+                </div>
+
+                <!-- Box 2 -->
+                <div class="box-card glass-panel rounded-3xl p-8 flex flex-col items-center justify-center text-center h-80 group" onclick="openBox('p2')">
+                    <div class="box-icon text-6xl mb-4 transition-transform duration-300">🎵</div>
+                    <h3 class="text-2xl font-bold mb-2">Our Song</h3>
+                    <p class="text-white/70 text-sm">The melody that connects our hearts.</p>
+                    <div class="mt-6 w-12 h-12 rounded-full bg-white/10 flex items-center justify-center group-hover:bg-pink-500 transition-colors">
+                        <span class="text-xl">🔒</span>
+                    </div>
+                </div>
+
+                <!-- Box 3 -->
+                <div class="box-card glass-panel rounded-3xl p-8 flex flex-col items-center justify-center text-center h-80 group" onclick="openBox('p3')">
+                    <div class="box-icon text-6xl mb-4 transition-transform duration-300">💌</div>
+                    <h3 class="text-2xl font-bold mb-2">Love Letter</h3>
+                    <p class="text-white/70 text-sm">Words from my heart to yours.</p>
+                    <div class="mt-6 w-12 h-12 rounded-full bg-white/10 flex items-center justify-center group-hover:bg-pink-500 transition-colors">
+                        <span class="text-xl">🔒</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Detail View (Hidden by default) -->
+            <div id="detailView" class="hidden w-full max-w-4xl animate-fadeIn">
+                <button onclick="closeBox()" class="mb-6 flex items-center gap-2 text-white/80 hover:text-white transition-colors glass-panel px-4 py-2 rounded-full">
+                    ← Back to Boxes
+                </button>
+                
+                <div id="detailContent" class="glass-panel rounded-3xl p-8 min-h-[60vh] relative overflow-hidden">
+                    <!-- Dynamic Content Injected Here -->
+                </div>
+            </div>
+
+        </main>
+    </div>
+
+    <script>
+        /* --- CONFIGURATION --- */
+        const CONFIG = {
+            login: { user: "20012005", pass: "2025" },
+            boxes: {
+                p1: { pass: "rose123", title: "Our Memories", type: "gallery" },
+                p2: { pass: "heart456", title: "Our Song", type: "audio" },
+                p3: { pass: "love789", title: "Love Letter", type: "letter" }
+            },
+            // Using your local file names as requested
+            galleryImages: [
+                "mysore.jpeg",
+                "trichy.jpeg", 
+                "cbi.jpeg",
+                "chennai.jpeg",
+                "joinpic.jpeg"
+            ],
+            galleryVideo: "chennaiv.mp4",
+            audioSrc: "mylovesong.MP3.mp3"
+        };
+
+        let currentBoxId = null;
+        let galleryIndex = 0;
+
+        /* --- BACKGROUND ANIMATION SYSTEM (Canvas) --- */
+        const canvas = document.getElementById('bg-canvas');
+        const ctx = canvas.getContext('2d');
+        let particles = [];
+        let animationId;
+
+        function resizeCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+        window.addEventListener('resize', resizeCanvas);
+        resizeCanvas();
+
+        class Particle {
+            constructor(type) {
+                this.type = type; // 'heart' or 'sparkle'
+                this.reset();
+            }
+
+            reset() {
+                this.x = Math.random() * canvas.width;
+                this.y = Math.random() * canvas.height;
+                this.size = Math.random() * 20 + 10;
+                this.speedX = (Math.random() - 0.5) * 1;
+                this.speedY = (Math.random() - 0.5) * 1;
+                this.opacity = Math.random() * 0.5 + 0.1;
+                this.rotation = Math.random() * 360;
+                this.rotationSpeed = (Math.random() - 0.5) * 2;
+                
+                if (this.type === 'heart') {
+                    this.color = `rgba(255, ${Math.floor(Math.random() * 100 + 100)}, ${Math.floor(Math.random() * 100 + 150)}, ${this.opacity})`;
+                } else {
+                    this.color = `rgba(255, 255, 255, ${this.opacity})`;
+                }
+            }
+
+            update() {
+                this.x += this.speedX;
+                this.y += this.speedY;
+                this.rotation += this.rotationSpeed;
+
+                // Wrap around screen
+                if (this.x < -50) this.x = canvas.width + 50;
+                if (this.x > canvas.width + 50) this.x = -50;
+                if (this.y < -50) this.y = canvas.height + 50;
+                if (this.y > canvas.height + 50) this.y = -50;
+            }
+
+            draw() {
+                ctx.save();
+                ctx.translate(this.x, this.y);
+                ctx.rotate(this.rotation * Math.PI / 180);
+                ctx.fillStyle = this.color;
+                
+                if (this.type === 'heart') {
+                    // Draw Heart Shape
+                    const s = this.size;
+                    ctx.beginPath();
+                    ctx.moveTo(0, -s/2);
+                    ctx.bezierCurveTo(s/2, -s, s, -s/4, 0, s);
+                    ctx.bezierCurveTo(-s, -s/4, -s/2, -s, 0, -s/2);
+                    ctx.fill();
+                } else {
+                    // Draw Sparkle
+                    ctx.beginPath();
+                    ctx.arc(0, 0, this.size / 4, 0, Math.PI * 2);
+                    ctx.fill();
+                    // Cross
+                    ctx.fillRect(-this.size/2, -1, this.size, 2);
+                    ctx.fillRect(-1, -this.size/2, 2, this.size);
+                }
+                
+                ctx.restore();
+            }
+        }
+
+        function initParticles(count, type) {
+            for (let i = 0; i < count; i++) {
+                particles.push(new Particle(type));
+            }
+        }
+
+        function animateParticles() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            particles.forEach(p => {
+                p.update();
+                p.draw();
+            });
+            animationId = requestAnimationFrame(animateParticles);
+        }
+
+        // Start Background
+        initParticles(30, 'heart');
+        initParticles(50, 'sparkle');
+        animateParticles();
+
+
+        /* --- LOGIN LOGIC --- */
+        function checkLogin() {
+            const user = document.getElementById('userid').value;
+            const pass = document.getElementById('password').value;
+            const errorMsg = document.getElementById('error-msg');
+            const box = document.querySelector('.login-box');
+
+            if (user === CONFIG.login.user && pass === CONFIG.login.pass) {
+                // Success
+                document.getElementById('loginPage').style.opacity = '0';
+                setTimeout(() => {
+                    document.getElementById('loginPage').classList.add('hidden');
+                    document.getElementById('loginPage').classList.remove('flex');
+                    document.getElementById('mainPage').classList.remove('hidden');
+                    document.getElementById('mainPage').classList.add('flex');
+                    // Trigger reflow
+                    void document.getElementById('mainPage').offsetWidth;
+                    document.getElementById('mainPage').style.opacity = '1';
+                }, 500);
+            } else {
+                // Fail
+                errorMsg.innerText = "Are you really my love? 😏 Try again.";
+                errorMsg.style.opacity = '1';
+                box.style.animation = 'shake 0.5s';
+                setTimeout(() => {
+                    box.style.animation = '';
+                }, 500);
+            }
+        }
+
+        // Enter key support
+        document.getElementById('password').addEventListener('keypress', function (e) {
+            if (e.key === 'Enter') checkLogin();
+        });
+
+
+        /* --- BOX LOGIC --- */
+        function openBox(id) {
+            currentBoxId = id;
+            const boxData = CONFIG.boxes[id];
+            
+            // Hide Grid, Show Detail
+            document.getElementById('gridView').classList.add('hidden');
+            document.getElementById('detailView').classList.remove('hidden');
+            
+            // Render Password Screen
+            const contentDiv = document.getElementById('detailContent');
+            contentDiv.innerHTML = `
+                <div class="flex flex-col items-center justify-center h-full min-h-[50vh] text-center animate-fadeIn">
+                    <div class="text-6xl mb-6 animate-bounce">🔒</div>
+                    <h2 class="text-3xl font-bold mb-2 text-white">Locked Box</h2>
+                    <p class="text-white/60 mb-8">Enter the secret password to reveal the surprise</p>
+                    
+                    <div class="relative w-full max-w-xs">
+                        <input type="password" id="boxPass" class="input-field w-full px-6 py-4 rounded-full text-center text-xl tracking-widest mb-4" placeholder="••••••">
+                        <p class="text-pink-300 text-xs mb-6">Hint: ${boxData.pass}</p>
+                    </div>
+
+                    <button onclick="checkBoxPassword()" class="btn-primary px-8 py-3 rounded-full font-bold text-lg shadow-lg">
+                        Unlock
+                    </button>
+                </div>
+            `;
+            
+            setTimeout(() => document.getElementById('boxPass').focus(), 100);
+            document.getElementById('boxPass').addEventListener('keypress', (e) => {
+                if (e.key === 'Enter') checkBoxPassword();
+            });
+        }
+
+        function checkBoxPassword() {
+            const input = document.getElementById('boxPass').value;
+            if (input === CONFIG.boxes[currentBoxId].pass) {
+                renderContent(currentBoxId);
+            } else {
+                const btn = document.querySelector('#detailContent button');
+                btn.classList.add('animate-shake');
+                btn.innerText = "Wrong Password 💔";
+                btn.classList.replace('btn-primary', 'bg-gray-500');
+                setTimeout(() => {
+                    btn.classList.remove('animate-shake');
+                    btn.innerText = "Unlock";
+                    btn.classList.replace('bg-gray-500', 'btn-primary');
+                }, 1000);
+            }
+        }
+
+        function renderContent(id) {
+            const container = document.getElementById('detailContent');
+            const data = CONFIG.boxes[id];
+            
+            container.innerHTML = ''; // Clear
+
+            if (id === 'p1') {
+                // Gallery Logic
+                galleryIndex = 0;
+                renderGalleryFrame(container);
+            } else if (id === 'p2') {
+                // Audio Logic
+                container.innerHTML = `
+                    <div class="flex flex-col items-center justify-center h-full animate-fadeIn text-center">
+                        <div class="w-32 h-32 rounded-full bg-gradient-to-r from-pink-500 to-purple-500 flex items-center justify-center mb-8 animate-pulse shadow-[0_0_50px_rgba(255,65,108,0.6)]">
+                            <span class="text-6xl">🎵</span>
+                        </div>
+                        <h2 class="text-3xl font-bold mb-2">${data.title}</h2>
+                        <p class="text-white/70 mb-8">This song reminds me of you every time...</p>
+                        
+                        <div class="glass-panel p-4 rounded-2xl w-full max-w-md">
+                            <audio controls class="w-full outline-none" autoplay>
+                                <source src="${CONFIG.audioSrc}" type="audio/mpeg">
+                                Your browser does not support the audio element.
+                            </audio>
+                        </div>
+                        <div class="mt-8 flex gap-4 text-4xl animate-bounce">
+                            🎶 ❤️ 🎶
+                        </div>
+                    </div>
+                `;
+            } else if (id === 'p3') {
+                // Letter Logic
+                container.innerHTML = `
+                    <div class="max-w-2xl mx-auto animate-fadeIn relative">
+                        <div class="absolute -top-10 -left-10 text-6xl opacity-20 rotate-12">💌</div>
+                        <div class="absolute -bottom-10 -right-10 text-6xl opacity-20 -rotate-12">💕</div>
+                        
+                        <div class="bg-white/10 backdrop-blur-md p-8 md:p-12 rounded-2xl border border-white/20 shadow-2xl text-left" style="font-family: 'Dancing Script', cursive;">
+                            <h2 class="text-4xl mb-6 text-center text-pink-300">My Dearest Love,</h2>
+                            <p class="text-2xl leading-relaxed mb-6 text-white/90">
+                                From the moment we met in <span class="text-pink-400 font-bold">2025</span>, my life has been transformed into a beautiful fairy tale. You are my first thought in the morning and my last thought at night.
+                            </p>
+                            <p class="text-2xl leading-relaxed mb-6 text-white/90">
+                                Every moment spent with you is a treasure I hold close to my heart. Your smile brightens my darkest days, and your love gives me strength I never knew I had.
+                            </p>
+                            <p class="text-2xl leading-relaxed mb-8 text-white/90">
+                                I promise to cherish you, to support your dreams, to laugh with you in times of joy, and to hold you close in times of sorrow. You are my forever Valentine, today and always.
+                            </p>
+                            <div class="text-right mt-8">
+                                <p class="text-3xl text-pink-300">Forever Yours,</p>
+                                <p class="text-xl text-white/60 mt-2">Your Valentine 💝</p>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }
+        }
+
+        function renderGalleryFrame(container) {
+            const totalPhotos = CONFIG.galleryImages.length;
+            const isPhotoView = galleryIndex < totalPhotos;
+            
+            if (isPhotoView) {
+                const currentImg = CONFIG.galleryImages[galleryIndex];
+                container.innerHTML = `
+                    <div class="flex flex-col items-center animate-fadeIn w-full h-full">
+                        <div class="relative w-full max-w-3xl aspect-video bg-black/20 rounded-2xl overflow-hidden shadow-2xl border border-white/10 group">
+                            <img src="${currentImg}" class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105" alt="Memory" onerror="this.src='https://via.placeholder.com/800x450/ff758c/ffffff?text=Memory+${galleryIndex + 1}'">
+                            <div class="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/80 to-transparent p-6">
+                                <p class="text-white font-bold text-xl">Memory #${galleryIndex + 1} of ${totalPhotos}</p>
+                            </div>
+                        </div>
+                        
+                        <!-- Thumbnails -->
+                        <div class="flex gap-2 mt-6 overflow-x-auto max-w-full px-4 py-2">
+                            ${CONFIG.galleryImages.map((img, i) => `
+                                <img src="${img}" onclick="jumpToPhoto(${i})" 
+                                    class="w-16 h-16 object-cover rounded-lg cursor-pointer border-2 transition-all ${i === galleryIndex ? 'border-pink-500 opacity-100' : 'border-transparent opacity-50 hover:opacity-80'}"
+                                    onerror="this.src='https://via.placeholder.com/100/ff758c/ffffff?text=${i+1}'">
+                            `).join('')}
+                        </div>
+
+                        <div class="flex gap-4 mt-6">
+                            <button onclick="prevPhoto()" class="glass-panel px-6 py-3 rounded-full hover:bg-white/20 transition disabled:opacity-50" ${galleryIndex === 0 ? 'disabled' : ''}>← Prev</button>
+                            <button onclick="nextPhoto()" class="btn-primary px-8 py-3 rounded-full font-bold shadow-lg">Next ❤️</button>
+                            <button onclick="skipToVideo()" class="glass-panel px-6 py-3 rounded-full hover:bg-white/20 transition text-sm">Skip to Video 🎥</button>
+                        </div>
+                    </div>
+                `;
+            } else {
+                // VIDEO VIEW (After all photos)
+                container.innerHTML = `
+                    <div class="flex flex-col items-center animate-fadeIn w-full h-full">
+                        <h2 class="text-3xl font-bold mb-6 text-white flex items-center gap-3">
+                            <span class="animate-pulse">🎥</span> Our Special Video
+                        </h2>
+                        <div class="relative w-full max-w-3xl aspect-video bg-black/40 rounded-2xl overflow-hidden shadow-2xl border border-white/10">
+                            <video controls autoplay class="w-full h-full object-cover">
+                                <source src="${CONFIG.galleryVideo}" type="video/mp4">
+                                <div class="absolute inset-0 flex items-center justify-center text-white/50">
+                                    Your browser does not support the video tag.
+                                </div>
+                            </video>
+                        </div>
+                        <div class="mt-8 flex gap-4">
+                            <button onclick="galleryIndex = 0; renderGalleryFrame(document.getElementById('detailContent'))" class="glass-panel px-6 py-3 rounded-full hover:bg-white/20 transition">
+                                🔄 Replay Gallery
+                            </button>
+                            <button onclick="closeBox()" class="btn-primary px-6 py-3 rounded-full hover:bg-white/20 transition">
+                                Back to Boxes
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }
+        }
+
+        function nextPhoto() {
+            galleryIndex++;
+            renderGalleryFrame(document.getElementById('detailContent'));
+        }
+
+        function prevPhoto() {
+            if (galleryIndex > 0) {
+                galleryIndex--;
+                renderGalleryFrame(document.getElementById('detailContent'));
+            }
+        }
+
+        function jumpToPhoto(index) {
+            galleryIndex = index;
+            renderGalleryFrame(document.getElementById('detailContent'));
+        }
+
+        function skipToVideo() {
+            galleryIndex = CONFIG.galleryImages.length; // Set to video index
+            renderGalleryFrame(document.getElementById('detailContent'));
+        }
+
+        function closeBox() {
+            document.getElementById('detailView').classList.add('hidden');
+            document.getElementById('gridView').classList.remove('hidden');
+            galleryIndex = 0;
+            currentBoxId = null;
+        }
+
+        function logout() {
+            location.reload();
+        }
+
+        // Add shake animation dynamically
+        const styleSheet = document.createElement("style");
+        styleSheet.innerText = `
+            @keyframes shake {
+                0%, 100% { transform: translateX(0); }
+                10%, 30%, 50%, 70%, 90% { transform: translateX(-5px); }
+                20%, 40%, 60%, 80% { transform: translateX(5px); }
+            }
+            .animate-shake {
+                animation: shake 0.5s;
+            }
+            .animate-fadeIn {
+                animation: fadeIn 0.6s ease-out forwards;
+            }
+        `;
+        document.head.appendChild(styleSheet);
+
+    </script>
+</body>
+</html>
